@@ -2,6 +2,16 @@
 
 BISARA adalah aplikasi React dan Vite untuk aksesibilitas komunikasi. Fitur Suara ke Teks menggunakan perekam mikrofon browser dan backend **FastAPI + Faster-Whisper lokal**. Audio dikirim hanya ke backend pada komputer yang sama, diproses dengan model yang sudah diunduh, lalu berkas sementara dihapus.
 
+## Struktur project
+
+- `frontend/` — kode frontend React/Vite. Halaman ada di `pages/`, komponen bersama di `components/`, fitur autentikasi/isyarat/suara di `features/`, dan CSS di `styles/`.
+- `public/` — aset browser yang disajikan langsung, termasuk audio, video gestur, dan model JSON.
+- `backend/` — API FastAPI lokal untuk transkripsi suara dan inferensi isyarat.
+- `ml/training/` — pengumpulan data, pelatihan, pengujian, dan ekspor model.
+- `ml/sign-functions/` — model/inferensi isyarat dan Firebase callable.
+- `dataconnect/` — skema dan connector Firebase Data Connect.
+- `examples/` — starter Firebase terpisah yang tidak dipakai oleh aplikasi utama (`firebase-genkit-sample/`, `firebase-python-sample/`, dan `firebase-python-functions-template/`).
+
 ## Mengapa Speech-to-Text sebelumnya gagal?
 
 Implementasi sebelumnya memakai Web Speech API milik browser. API tersebut dapat mengirim audio ke layanan pengenalan suara eksternal milik browser, sehingga bergantung pada koneksi dan kebijakan layanan tersebut. BISARA sekarang merekam dengan `MediaRecorder` dan mengirim audio ke `http://127.0.0.1:8000/transcribe`; aplikasi tidak menggunakan layanan Speech Recognition browser atau API berbayar.
@@ -83,7 +93,7 @@ Frontend dan backend menerima origin `127.0.0.1:5173` serta `localhost:5173`. Gu
 5. Tekan **Berhenti** untuk memproses segmen terakhir dan menutup sesi.
 6. Gunakan **Salin** atau **Hapus hasil** pada panel transkripsi. Sesi baru akan digabungkan dengan teks sebelumnya tanpa mengulang kata yang berimpit.
 
-API tersedia di `POST /transcribe`, `POST /predict-sign`, dan `GET /health`. `/transcribe` menerima multipart field `file` dengan audio WebM, WAV, MP3, M4A, OGG, atau FLAC, maksimal 20 MB. `/predict-sign` menerima 45 frame untuk take satu tangan atau 90 frame untuk take dua tangan, menormalkan tiap frame, lalu merangkumnya menjadi 32 fitur waktu sesuai model `src/model AI/bisara_final_model.joblib`; video tidak dikirim. File audio temporer dihapus setelah pemrosesan, termasuk saat terjadi error.
+API tersedia di `POST /transcribe`, `POST /predict-sign`, dan `GET /health`. `/transcribe` menerima multipart field `file` dengan audio WebM, WAV, MP3, M4A, OGG, atau FLAC, maksimal 20 MB. `/predict-sign` menerima 45 frame untuk take satu tangan atau 90 frame untuk take dua tangan, menormalkan tiap frame, lalu merangkumnya menjadi 32 fitur waktu sesuai model `ml/sign-functions/bisara_final_model.joblib`; video tidak dikirim. File audio temporer dihapus setelah pemrosesan, termasuk saat terjadi error.
 
 ## Privasi dan troubleshooting
 
@@ -117,14 +127,14 @@ Firebase Console tidak dapat dibaca oleh aplikasi ini tanpa sesi Google yang mem
 
 ## Prediksi Isyarat ke Teks di browser
 
-Model Random Forest BISARA diekspor sebagai aset JSON agar prediksi berjalan langsung di browser dan tidak memerlukan Cloud Functions. Jika model dilatih ulang, jalankan `python "Training Model/export_model_for_browser.py"` untuk memperbarui `public/models/sign_forest.json`.
+Model Random Forest BISARA diekspor sebagai aset JSON agar prediksi berjalan langsung di browser dan tidak memerlukan Cloud Functions. Jika model dilatih ulang, jalankan `python ml/training/export_model_for_browser.py` untuk memperbarui `public/models/sign_forest.json`.
 
 - Frontend memuat model terlatih dari `public/models/sign_forest.json`; landmark tetap diekstrak oleh MediaPipe di browser. Firebase Auth tetap digunakan untuk login, tetapi prediksi gestur tidak memanggil backend.
 - UI menjalankan Hand Landmarker MediaPipe di browser, mencerminkan frame sebelum deteksi, menggambar 21 titik serta koneksi tulang tangan, dan menyediakan tombol **Aktifkan kamera** serta **Ambil take**. Setelah take dimulai, sistem menstabilkan deteksi selama 18 frame sebelum memilih 45 frame untuk satu tangan atau 90 frame untuk dua tangan. Hanya frame saat tangan terdeteksi yang dihitung. Inferensi memakai gambar maksimal 640 piksel agar lebih ringan; landmark visual memakai smoothing responsif. Urutan landmark dan model klasifikasi diproses langsung di browser pada development maupun production. Frame/video tidak diunggah.
 - Suara keluaran gestur memakai rekaman MP3 sendiri dari `public/audio/signs/`: `halo.mp3`, `tidak.mp3`, `ya.mp3`, `sakit.mp3`, `maaf.mp3`, `terima_kasih.mp3`, `tolong.mp3`, dan `antre.mp3`. Setiap take yang berhasil dikenali memutar rekaman sesuai label; audio berikutnya diantrikan.
-- Normalisasi fitur model v5 mempertahankan koordinat posisi gambar pergelangan tangan (X/Y) selain bentuk tangan, agar perbedaan lokasi seperti “Halo” dan “Tidak” tidak hilang. Normalisasi landmark di browser mengikuti implementasi training v5; aset Random Forest JSON diekspor dari `src/model AI/bisara_final_model.joblib`. Uji silang per peserta pada 671 take mencapai akurasi 96,6%.
+- Normalisasi fitur model v5 mempertahankan koordinat posisi gambar pergelangan tangan (X/Y) selain bentuk tangan, agar perbedaan lokasi seperti “Halo” dan “Tidak” tidak hilang. Normalisasi landmark di browser mengikuti implementasi training v5; aset Random Forest JSON diekspor dari `ml/sign-functions/bisara_final_model.joblib`. Uji silang per peserta pada 671 take mencapai akurasi 96,6%.
 - Model menolak kelas jika jumlah tangan tidak sesuai metadata atau konsistensinya terlalu rendah. Confidence memakai probabilitas asli kelas, bukan probabilitas yang dinormalisasi hanya dalam kelompok jumlah tangan yang cocok. Di bawah 60% kata ditolak; setiap kata yang lolos ambang 60% ditampilkan dan otomatis dibacakan dalam Bahasa Indonesia.
-- Aset classifier browser dihasilkan dari model `src/model AI/bisara_final_model.joblib` dan berukuran kurang dari 1 MB.
+- Aset classifier browser dihasilkan dari model `ml/sign-functions/bisara_final_model.joblib` dan berukuran kurang dari 1 MB.
 - Lima label model ditandai satu tangan (`halo`, `maaf`, `sakit`, `tidak`, `ya`) dan tiga label dua tangan (`antre`, `terima_kasih`, `tolong`). Prediksi ditolak jika hitungan tangan paling dominan tidak cocok atau konsistensinya kurang dari 70%.
 - Confidence di bawah 60% tidak menampilkan hasil; setiap kata yang dikenali pada confidence minimal 60% menampilkan teks dan otomatis dibacakan.
 - Error 403 Service Usage berarti akun CLI belum punya izin untuk mengaktifkan/memakai API di project. Minta pemilik project mengatur role yang diperlukan pada **project `bisara-2d92a`**; jangan pilih project `fir-bisara` kecuali memang itu project tujuan.

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowLeft, Hand, Mail, ShieldCheck, Sparkles } from 'lucide-react'
 import { AuthServiceError, loginWithGoogle } from './authService.js'
-import './Login.css'
+import '../../styles/Login.css'
 
 function Login({ onNavigate, redirectTo = 'dashboard' }) {
   const destinationLabels = {

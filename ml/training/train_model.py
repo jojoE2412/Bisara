@@ -14,8 +14,8 @@ from landmark_features import normalize_frame
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_DATA = ROOT / "Training Model" / "gestures_final.csv"
-DEFAULT_MODEL = ROOT / "src" / "model AI" / "bisara_final_model.joblib"
+DEFAULT_DATA = ROOT / "ml" / "training" / "gestures_final.csv"
+DEFAULT_MODEL = ROOT / "ml" / "sign-functions" / "bisara_final_model.joblib"
 CLASS_NAMES = {
     "halo", "antre", "maaf", "sakit", "ya", "tidak",
     "terima_kasih", "tolong",

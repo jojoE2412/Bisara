@@ -12,8 +12,8 @@ from landmark_features import normalize_frame
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL_PATH = ROOT / "src" / "model AI" / "bisara_final_model.joblib"
-LANDMARKER_PATH = ROOT / "src" / "model AI" / "hand_landmarker.task"
+MODEL_PATH = ROOT / "ml" / "sign-functions" / "bisara_final_model.joblib"
+LANDMARKER_PATH = ROOT / "ml" / "sign-functions" / "hand_landmarker.task"
 CAMERA_INDEX = 1
 SEQUENCE_LENGTH = 32
 FEATURE_COUNT = 2 * 21 * 3

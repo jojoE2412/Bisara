@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import visionWasmBinaryUrl from '@mediapipe/tasks-vision/vision_wasm_internal.wasm?url'
 import visionWasmLoaderUrl from '@mediapipe/tasks-vision/vision_wasm_internal.js?url'
-import handLandmarkerModelUrl from './model AI/hand_landmarker.task?url'
+import handLandmarkerModelUrl from '../../../ml/sign-functions/hand_landmarker.task?url'
 import { loadSignModel, predictSignSequence } from './signModelBrowser.js'
 
 // Match the tester's take length based on the first detected hand count.

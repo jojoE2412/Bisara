@@ -7,7 +7,7 @@ import joblib
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-MODEL_PATH = ROOT / "src" / "model AI" / "bisara_final_model.joblib"
+MODEL_PATH = ROOT / "ml" / "sign-functions" / "bisara_final_model.joblib"
 OUTPUT_PATH = ROOT / "public" / "models" / "sign_forest.json"
 
 

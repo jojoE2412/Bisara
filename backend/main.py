@@ -20,7 +20,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("bisara.transcription")
 
 BACKEND_DIR = Path(__file__).resolve().parent
-SIGN_MODEL_DIR = BACKEND_DIR.parent / "src" / "model AI"
+SIGN_MODEL_DIR = BACKEND_DIR.parent / "ml" / "sign-functions"
 if str(SIGN_MODEL_DIR) not in sys.path:
     sys.path.insert(0, str(SIGN_MODEL_DIR))
 
